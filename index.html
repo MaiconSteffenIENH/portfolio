@@ -1,0 +1,128 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101015">
+  <meta name="description" content="Portfólio de Maicon. Conheça Rodex, Único SYS, Moldo e como ele coordena projetos com agentes de IA.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="swarm.js" defer></script>
+  <title>Maicon · Portfólio</title>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="signature" href="#inicio"><span class="monogram" aria-hidden="true">M<span>.</span></span> Maicon</a>
+      <nav aria-label="Principal">
+        <a href="#projetos">Projetos</a><a href="#processo">Processo</a><a href="#contato">Contato</a>
+      </nav>
+      <button id="motion-switch" type="button" hidden><span aria-hidden="true">↷</span> <span id="motion-label">Pular animação</span></button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero wrap" id="inicio" data-scene="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow" data-type>Maicon · Portfólio</div>
+        <h1 id="hero-title"><span data-type>Sistemas de</span> <span class="gradient" data-type>gestão e IA.</span></h1>
+        <p data-type>Coordeno projetos de software para rotinas de operação, do atendimento à emissão fiscal, com equipes de agentes de IA.</p>
+        <div class="hero-actions" data-box>
+          <a class="primary" href="#projetos">Ver projetos <span aria-hidden="true">↘</span></a>
+          <a class="secondary" href="#processo">Como trabalho <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="hero-diagram" data-box aria-hidden="true">
+        <div class="diagram-surface">
+          <div class="diagram-rail rail-one"></div><div class="diagram-rail rail-two"></div><div class="diagram-rail rail-three"></div>
+          <div class="plane plane-bottom"></div><div class="plane plane-middle"></div><div class="plane plane-top"><div class="chip"></div></div>
+          <span class="pin pin-rodex"><i></i> Rodex</span>
+          <span class="pin pin-unico"><i></i> Único SYS</span>
+          <span class="pin pin-moldo"><i></i> Moldo</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="work wrap" id="projetos" aria-labelledby="work-title">
+      <div class="section-head" data-scene="heading">
+        <p class="eyebrow" data-type>Portfólio</p>
+        <h2 id="work-title" data-type>Projetos</h2>
+      </div>
+      <div class="project-grid">
+        <article class="project rodex" data-scene="card">
+          <figure class="mock mock-rodex" data-box aria-label="Mockup de ordens de serviço">
+            <div class="mock-frame" aria-hidden="true"><div class="window-top"><i></i><i></i><i></i><b>Rodex</b></div>
+              <div class="mock-content"><p>Ordens de serviço</p><div class="kanban"><div><span>Aberta</span><i></i><i></i></div><div><span>Em serviço</span><i></i></div><div><span>Entregue</span><i></i><i></i></div></div></div>
+            </div>
+            <figcaption>Mockup</figcaption>
+          </figure>
+          <div class="project-copy">
+            <h3 data-type>Rodex</h3>
+            <p data-type>A Fórmula A Rodas precisa acompanhar o serviço da oficina até a cobrança. O Rodex reúne ordens de serviço, orçamentos, caixa e emissão de NFS-e.</p>
+            <p class="stack" data-box>TypeScript · Express · Prisma · Vite</p>
+          </div>
+        </article>
+        <article class="project unico" data-scene="card">
+          <figure class="mock mock-unico" data-box aria-label="Mockup de agenda">
+            <div class="mock-frame" aria-hidden="true"><div class="window-top"><i></i><i></i><i></i><b>Único SYS</b></div>
+              <div class="mock-content"><p>Agenda</p><div class="agenda"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            </div>
+            <figcaption>Mockup</figcaption>
+          </figure>
+          <div class="project-copy">
+            <h3 data-type>Único SYS</h3>
+            <p data-type>Oficinas, lojas e barbearias têm rotinas diferentes. O Único SYS é um SaaS de gestão com interfaces por segmento. A skin Barbearia foi prototipada com agenda e comanda.</p>
+            <p class="stack" data-box>TypeScript · React · Vite · Prisma</p>
+          </div>
+        </article>
+        <article class="project moldo" data-scene="card">
+          <figure class="mock mock-moldo" data-box aria-label="Mockup de módulos de gestão">
+            <div class="mock-frame" aria-hidden="true"><div class="window-top"><i></i><i></i><i></i><b>Moldo</b></div>
+              <div class="mock-content"><p>Módulos</p><div class="module-grid"><div><i></i>Clientes</div><div><i></i>Catálogo</div><div><i></i>Fiscal</div></div></div>
+            </div>
+            <figcaption>Mockup</figcaption>
+          </figure>
+          <div class="project-copy">
+            <h3 data-type>Moldo</h3>
+            <p data-type>Empresas precisam reunir cadastros e rotinas fiscais. Sucessor do HUB Único, o Moldo organiza clientes, catálogo e notas fiscais em módulos.</p>
+            <p class="stack" data-box>React · Vite · Prisma · PostgreSQL</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="process wrap" id="processo" aria-labelledby="process-title">
+      <div class="section-head" data-scene="heading">
+        <p class="eyebrow" data-type>Processo</p>
+        <h2 id="process-title" data-type>Como trabalho com agentes de IA</h2>
+        <p class="process-intro" data-type>A arquitetura dos três projetos prevê uma base compartilhada para os assistentes de IA.</p>
+      </div>
+      <div class="process-grid">
+        <article data-scene="card"><h3 data-type>Definir o escopo</h3><p data-type>Descrevo a necessidade e valido o fluxo com pesquisa e protótipos.</p></article>
+        <article data-scene="card"><h3 data-type>Distribuir o trabalho</h3><p data-type>Um agente coordenador encaminha tarefas de pesquisa, desenvolvimento e revisão aos especialistas.</p></article>
+        <article data-scene="card"><h3 data-type>Conferir a entrega</h3><p data-type>O código passa por revisão independente e teste local antes da minha aprovação para publicação.</p></article>
+      </div>
+    </section>
+
+    <section class="contact wrap" id="contato" data-scene="heading" aria-labelledby="contact-title">
+      <p class="eyebrow" data-type>Contato</p>
+      <h2 id="contact-title" data-type>Vamos conversar?</h2>
+      <a class="contact-placeholder" aria-disabled="true" data-box>[[a preencher pelo Maicon]]</a>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Maicon · Portfólio</span><a href="#inicio">Voltar ao topo ↑</a></footer>
+  <canvas id="swarm" aria-hidden="true" hidden></canvas>
+  <aside id="build-panel" class="build-panel" aria-label="Reconstrução da página" hidden>
+    <span class="build-count" id="build-count"></span>
+    <span id="build-hint"></span>
+    <button type="button" id="build-tour" aria-pressed="false">Tour</button>
+    <select id="build-rate" aria-label="Velocidade da animação"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select>
+    <button type="button" id="build-skip" aria-label="Pular animação" title="Pular animação">×</button>
+  </aside>
+</body>
+</html>
+
+
+
+
