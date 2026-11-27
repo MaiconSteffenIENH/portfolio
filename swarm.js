@@ -6,6 +6,7 @@
   if (!ctx) return;
 
   const root = document.documentElement;
+  const header = document.querySelector(".header");
   const switcher = document.querySelector("#motion-switch");
   const switchLabel = document.querySelector("#motion-label");
   const panel = document.querySelector("#build-panel");
@@ -23,13 +24,14 @@
     });
     return { el, jobs: [{ node: el, type: "shell", index: -1 }, ...jobs], time: 0 };
   });
+  const heroScene = scenes[0];
   const total = scenes.reduce((sum, scene) => sum + scene.jobs.length, 0);
   const pointer = { x: -1000, y: -1000 };
-  let agents = [], observer, raf, width, height, scale, built, age, previous, speed, lastScroll, velocity;
-  let playing = false, touring = false, tourY = 0, restScrollY = 0;
+  let agents = [], raf, width, height, scale, built, age, previous, speed, lastScroll, velocity;
+  let playing = false, touring = false, tourY = 0, furthestScroll = 0;
   let maxAgentsTracked = compact.matches ? 6 : 18;
   let rebuildSeconds = null;
-  let phase = "open", phaseAt = 0, foldSealed = false, visitScene = null, polishKind = "fold";
+  let phase = "open", phaseAt = 0, visitScene = null, polishKind = "fold";
   let polishPlan = [];
   const POLISH_MS = 1750;
   const SECTION_POLISH_MS = 1400;
@@ -71,11 +73,9 @@
     playing = false;
     touring = false;
     phase = "rest";
-    foldSealed = false;
     visitScene = null;
     clearFx();
     cancelAnimationFrame(raf);
-    observer?.disconnect();
     root.classList.remove("building");
     canvas.hidden = true;
     panel.hidden = true;
@@ -98,13 +98,12 @@
     previous = null;
     phase = "open";
     phaseAt = 0;
-    foldSealed = false;
     visitScene = null;
     polishPlan = [];
-    restScrollY = 0;
     clearFx();
     delete root.dataset.swarmError;
     lastScroll = scrollY;
+    furthestScroll = scrollY;
     for (const scene of scenes) {
       scene.time = 0;
       delete scene.el.dataset.built;
@@ -160,21 +159,8 @@
       if (job.index === 5) return [afterCopy + 140, 1050];
     }
 
-    // Seções abaixo do herói
-    const isHeading = scene.el.dataset.scene === "heading";
-    if (isHeading) {
-      if (job.type === "box") return [100, 450];
-      const start = 100 + job.index * 220;
-      return [start, 300 + (job.keys?.at(-1) || 0)];
-    }
-
-    // Cards de projetos e processos
-    if (job.type === "box") {
-      const start = job.index === 0 ? 80 : 880;
-      return [start, compact.matches ? 400 : 550];
-    }
-    const start = 260 + (job.index - 1) * 260;
-    return [start, 320 + (job.keys?.at(-1) || 0)];
+    if (job.type === "box") return [0, compact.matches ? 380 : 480];
+    return [0, 300 + (job.keys?.at(-1) || 0)];
   }
 
   function textPoint(job, count, target) {
@@ -246,52 +232,45 @@
     return rect.bottom > 80 && rect.top < height - 70;
   }
 
-  function textBlocked(scene, job) {
-    if (job.type !== "text" || scene.el.dataset.scene === "hero") return false;
-    return scene.jobs.some(item => item.type === "text" && item.index < job.index && !item.done);
+  function queuedScene() {
+    const next = scenes.find(scene => !scene.el.hasAttribute("data-built"));
+    if (next && next.el.getBoundingClientRect().top + scrollY <= furthestScroll + height * 1.35) {
+      return next;
+    }
+    return null;
   }
 
-  function gather(dt) {
+  function gather(scene, dt) {
     const tasks = [];
-    const heroScene = scenes.find(s => s.el.dataset.scene === "hero");
-    const heroBuilt = heroScene ? heroScene.jobs.every(j => j.done) : true;
-
-    for (const scene of scenes) {
-      if (scene.el.hasAttribute("data-built")) continue;
-      if (visitScene && scene !== visitScene) continue;
-      const isHero = scene === heroScene;
-      if (!isHero && !heroBuilt) continue;
-      if (!isHero && !foldSealed) continue;
-      if (!seen(scene)) continue;
-
-      const sceneIndex = scenes.indexOf(scene);
-      const prevPendingInView = scenes.slice(0, sceneIndex).find(s => !s.el.hasAttribute("data-built") && seen(s));
-      if (prevPendingInView && scene.time === 0 && prevPendingInView.time < 350) continue;
-
-      scene.time += dt;
-      for (const job of scene.jobs) {
-        if (job.done) continue;
-        if (textBlocked(scene, job)) continue;
-        const [startAt, duration] = timeline(scene, job);
-        if (scene.time < startAt) continue;
-        const elapsed = isHero ? scene.time - startAt : scene.time - (job.localStart ??= scene.time);
-        if (elapsed >= duration) {
-          finishJob(job);
-          continue;
-        }
-        const jobRect = job.node.getBoundingClientRect();
-        if (jobRect.bottom < 20 || jobRect.top > height + 20) continue;
-        const progress = clamp((elapsed - 150) / (duration - 150));
-        if (job.type === "text") {
-          const cursor = elapsed > 280 ? typeJob(job, elapsed - 280, jobRect) : [jobRect.left, jobRect.top + 5];
-          tasks.push({ job, rect: jobRect, cursor, tool: elapsed > 240 ? "type" : "arrow", progress: 1 });
-        } else {
-          const cursor = [mix(jobRect.left, jobRect.right, ease(progress)), mix(jobRect.top, jobRect.bottom, ease(progress))];
-          tasks.push({ job, rect: jobRect, cursor, tool: elapsed > 100 ? "cross" : "arrow", progress: ease(progress) });
-        }
+    const isHero = scene === heroScene;
+    const aboveView = scene.el.getBoundingClientRect().bottom <= header.offsetHeight;
+    const following = scenes[scenes.indexOf(scene) + 1];
+    const catchingUp = !isHero && furthestScroll > 0 && following
+      && following.el.getBoundingClientRect().top + scrollY <= furthestScroll + height;
+    // Seções já percorridas continuam na fila, com ritmo maior fora da tela.
+    scene.time += dt * (aboveView ? 3 : catchingUp ? 2 : 1);
+    for (const job of scene.jobs) {
+      if (job.done) continue;
+      if (!isHero && job.index > 0 && !scene.jobs[job.index].done) continue;
+      const [startAt, duration] = timeline(scene, job);
+      if (scene.time < startAt) continue;
+      const elapsed = isHero ? scene.time - startAt : scene.time - (job.localStart ??= scene.time);
+      if (elapsed >= duration) {
+        finishJob(job);
+        continue;
       }
-      if (scene.jobs.every(job => job.done)) scene.el.dataset.built = "";
+      const jobRect = job.node.getBoundingClientRect();
+      if (jobRect.bottom < 20 || jobRect.top > height + 20) continue;
+      const progress = ease(clamp((elapsed - 150) / (duration - 150)));
+      if (job.type === "text") {
+        const cursor = elapsed > 280 ? typeJob(job, elapsed - 280, jobRect) : [jobRect.left, jobRect.top + 5];
+        tasks.push({ job, rect: jobRect, cursor, tool: elapsed > 240 ? "type" : "arrow", progress: 1 });
+      } else {
+        const cursor = [mix(jobRect.left, jobRect.right, progress), mix(jobRect.top, jobRect.bottom, progress)];
+        tasks.push({ job, rect: jobRect, cursor, tool: elapsed > 100 ? "cross" : "arrow", progress });
+      }
     }
+    if (scene.jobs.every(job => job.done)) scene.el.dataset.built = "";
     return tasks;
   }
 
@@ -422,6 +401,7 @@
   function moveAgents(tasks, count, dt) {
     const available = new Set(tasks);
     const active = agents.slice(0, count);
+    const pendingRect = visitScene && !tasks.length ? visitScene.el.getBoundingClientRect() : null;
 
     // 1. Cada tarefa de texto tem exatamente UM cursor dono
     const assignments = active.map(agent => {
@@ -445,6 +425,10 @@
       if (task) {
         [tx, ty] = task.cursor;
         tool = task.tool;
+      } else if (pendingRect && (pendingRect.bottom <= 0 || pendingRect.top >= height)) {
+        tool = "arrow";
+        tx = width * (0.38 + i * 0.12);
+        ty = pendingRect.bottom <= 0 ? 116 + i * 18 : height - 92 - i * 18;
       } else {
         // 2. Os cursores sem tarefa vão para pontos DIFERENTES da dobra (réguas, guias, diagramas)
         tool = "arrow";
@@ -614,16 +598,15 @@
     clearFx();
     phase = "rest";
     phaseAt = age;
-    foldSealed = true;
     visitScene = null;
     polishPlan = [];
-    restScrollY = scrollY;
     canvas.hidden = true;
     ctx.clearRect(0, 0, width, height);
     agents = [];
     if (rebuildSeconds) readout.textContent = rebuiltLine();
     if (built < total) {
       hint.textContent = "Role para continuar";
+      previous = null;
     } else {
       hint.textContent = "";
       playing = false;
@@ -637,12 +620,19 @@
   }
 
   function beginVisit(scene) {
+    clearFx();
+    polishPlan = [];
     visitScene = scene;
     phase = "visit";
     phaseAt = age;
     canvas.hidden = false;
-    fit();
     const count = compact.matches ? 2 : 3;
+    hint.textContent = "";
+    if (agents.length) {
+      agents.length = count;
+      agents.forEach(agent => { agent.key = null; agent.flightKey = null; });
+      return;
+    }
     agents = Array.from({ length: count }, (_, index) => {
       const side = index % 4;
       return {
@@ -651,7 +641,6 @@
         vx: 0, vy: 0, color: colors[(index * 3) % colors.length], key: null, flight: 0
       };
     });
-    hint.textContent = "";
   }
 
   function flyToward(agent, tx, ty, dur, bend, dt, key) {
@@ -825,9 +814,15 @@
   function frame(now) {
     const dt = previous === null ? 16 : clamp(now - previous, 0, 1500);
     previous = now;
-    const step = Math.min(dt, 34) * speed;
+    const step = Math.min(dt, 120) * speed;
     age += step;
+    if (touring && phase !== "open" && phase !== "build") {
+      tourY += dt * 0.45;
+      window.scrollTo(0, tourY);
+      if (tourY >= root.scrollHeight - height - 2) updateTour(false);
+    }
     const y = scrollY;
+    furthestScroll = Math.max(furthestScroll, y);
     velocity = Math.max(velocity * 0.968, Math.abs(y - lastScroll) / Math.max(dt, 1));
     lastScroll = y;
     if (!canvas.hidden) ctx.clearRect(0, 0, width, height);
@@ -846,13 +841,23 @@
       phase = "build";
     }
 
+    if (phase === "rest") {
+      const next = queuedScene();
+      if (next) beginVisit(next);
+    } else if (phase === "polish" || phase === "converge" || phase === "exit") {
+      const next = queuedScene();
+      if (next && (polishKind === "section" || !seen(heroScene))) beginVisit(next);
+    }
+
     if (phase === "build" || phase === "visit") {
-      const tasks = gather(step);
-      const heroScene = scenes.find(scene => scene.el.dataset.scene === "hero");
-      const heroBuilt = heroScene.jobs.every(job => job.done);
-      if (phase === "build" && heroBuilt && !tasks.length) beginPolish("fold");
-      else if (phase === "visit" && visitScene?.el.hasAttribute("data-built") && !tasks.length) beginPolish("section");
-      else {
+      const scene = phase === "build" ? heroScene : visitScene;
+      const tasks = gather(scene, step);
+      if (scene.el.hasAttribute("data-built")) {
+        const fold = phase === "build";
+        const next = queuedScene();
+        if (next && (!fold || !seen(heroScene))) beginVisit(next);
+        else beginPolish(fold ? "fold" : "section");
+      } else {
         const count = phase === "visit"
           ? agents.length
           : compact.matches
@@ -894,22 +899,12 @@
       drawExit();
       if (age - phaseAt >= EXIT_MS) {
         enterRest();
-        if (playing && touring) raf = requestAnimationFrame(frame);
+        if (playing && (touring || queuedScene())) raf = requestAnimationFrame(frame);
         return;
       }
     } else if (phase === "rest") {
-      canvas.hidden = true;
-      if (touring && built < total) {
-        tourY += dt * 0.45;
-        window.scrollTo(0, tourY);
-        if (tourY >= document.documentElement.scrollHeight - height - 2) updateTour(false);
-      }
-      const moved = touring || Math.abs(scrollY - restScrollY) > 24;
-      const scene = moved ? scenes.find(item => !item.el.hasAttribute("data-built") && seen(item)) : null;
-      if (scene && playing) {
-        beginVisit(scene);
-        raf = requestAnimationFrame(frame);
-      } else if (playing && touring && built < total) raf = requestAnimationFrame(frame);
+      if (playing && touring) raf = requestAnimationFrame(frame);
+      else previous = null;
       return;
     }
 
@@ -937,14 +932,23 @@
     addEventListener(event, e => { if (touring && !panel.contains(e.target)) updateTour(false); }, { passive: true });
   }
   addEventListener("scroll", () => {
-    if (!playing || phase !== "rest" || !foldSealed || Math.abs(scrollY - restScrollY) <= 24) return;
+    if (!playing) return;
+    furthestScroll = Math.max(furthestScroll, scrollY);
+    if (phase !== "rest" || !queuedScene()) return;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
   }, { passive: true });
   addEventListener("error", event => { root.dataset.swarmError = event.message || "error"; });
   addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
   document.addEventListener("pointerleave", () => { pointer.x = pointer.y = -1000; });
-  addEventListener("resize", () => { if (playing) fit(); });
+  addEventListener("resize", () => {
+    if (!playing) return;
+    fit();
+    if (phase === "rest" && queuedScene()) {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    }
+  });
   compact.addEventListener("change", () => {
     for (const scene of scenes) for (const job of scene.jobs) delete job.keys;
     if (playing) start();
