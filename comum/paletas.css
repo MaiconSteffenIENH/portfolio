@@ -80,6 +80,13 @@
 [data-model="c"] .pin-rodex, [data-model="c"] .pin-unico, [data-model="c"] .pin-moldo { --pin: #4a5656; }
 
 
+[data-model="a"] .project { position: relative; }
+[data-model="a"] .project-name h3 a::after { content: ""; position: absolute; inset: 0; }
+[data-model="a"] .project:focus-within { outline: 2px solid var(--violet); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-model="a"] .project { transition: transform .18s ease; }
+  [data-model="a"] .project:hover, [data-model="a"] .project:focus-within { transform: translateY(-4px); }
+}
 .building .project h3 a:not(:has([data-ready])) { visibility: hidden; }
 .building .project[data-built] h3 a { visibility: visible; }
 
