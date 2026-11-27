@@ -1,16 +1,28 @@
 ﻿<!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-model="a">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101015">
+  <meta name="theme-color" content="#05161a">
   <meta name="description" content="Portfólio de Maicon. Conheça Rodex, Único SYS, Moldo e como ele coordena projetos com agentes de IA.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
-  <script src="swarm.js" defer></script>
-  <title>Maicon · Portfólio</title>
+  <link rel="stylesheet" href="comum/base.css">
+  <link rel="stylesheet" href="comum/modelos.css">
+  <link rel="stylesheet" href="comum/paletas.css">
+  <script src="comum/swarm.js" defer></script>
+  <script src="comum/interacoes.js" defer></script>
+  <script src="comum/navegacao.js" defer></script>
+  <title>Maicon · Planta técnica</title>
 </head>
 <body>
+  <svg class="svg-effects" width="0" height="0" aria-hidden="true">
+    <filter id="traco-planta" x="-5%" y="-20%" width="110%" height="145%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="erode" radius="0.85" result="inside"/>
+      <feComposite in="SourceAlpha" in2="inside" operator="out" result="outline"/>
+      <feFlood flood-color="#a7c9d9" result="ink"/>
+      <feComposite in="ink" in2="outline" operator="in"/>
+    </filter>
+  </svg>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
   <header class="header">
     <div class="wrap header-inner">
@@ -34,9 +46,23 @@
         </div>
       </div>
       <div class="hero-diagram" data-box aria-hidden="true">
-        <div class="diagram-surface">
-          <div class="diagram-rail rail-one"></div><div class="diagram-rail rail-two"></div><div class="diagram-rail rail-three"></div>
-          <div class="plane plane-bottom"></div><div class="plane plane-middle"></div><div class="plane plane-top"><div class="chip"></div></div>
+        <svg class="blueprint-art" viewBox="0 0 540 390" fill="none">
+          <defs><pattern id="planta-grade" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" stroke="#6da5c0" stroke-opacity=".22"/></pattern></defs>
+          <rect x="29" y="24" width="482" height="342" fill="url(#planta-grade)" stroke="#6da5c0" stroke-opacity=".38"/>
+          <path d="M270 24V366M29 196H511M98 61V322M442 61V322M87 94H453M87 295H453" stroke="#6da5c0" stroke-opacity=".54" stroke-dasharray="5 6"/>
+          <g stroke="#a7c9d9" stroke-width="1.3" opacity=".9">
+            <path d="M270 106 423 181 270 257 117 181Z" fill="#072e33"/>
+            <path d="M117 181V216L270 293 423 216V181M270 257V293"/>
+            <path d="M270 83 423 158 270 234 117 158Z" fill="#294d61"/>
+            <path d="M270 54 423 129 270 205 117 129Z" fill="#0c7075"/>
+            <path d="M270 64 402 129 270 194 138 129Z" stroke-dasharray="2 5"/>
+            <path d="M270 96 332 129 270 162 208 129Z M270 109 307 129 270 149 233 129Z M208 129H174M332 129H366M270 96V81M270 162V178"/>
+            <circle cx="270" cy="129" r="4" fill="#a7c9d9"/>
+          </g>
+          <path d="M117 248V332M423 248V332M117 321H423M112 326L122 316M418 326L428 316M450 129H471M450 293H471M462 129V293M457 134L467 124M457 298L467 288M45 51h17m-8 -8v17m430 -9h17m-8 -8v17M45 343h17m-8 -8v17" stroke="#6da5c0"/>
+          <g fill="#a7c9d9" font-family="monospace" font-size="11" letter-spacing="2"><text x="270" y="343" text-anchor="middle">306</text><text x="473" y="217">164</text></g>
+        </svg>
+        <div class="hero-pins">
           <span class="pin pin-rodex"><i></i> Rodex</span>
           <span class="pin pin-unico"><i></i> Único SYS</span>
           <span class="pin pin-moldo"><i></i> Moldo</span>
@@ -58,7 +84,7 @@
             <figcaption>Mockup</figcaption>
           </figure>
           <div class="project-copy">
-            <h3 data-type>Rodex</h3>
+            <div class="project-name"><h3><a data-page-transition href="rodex.html"><span data-type>Rodex</span><span class="visit-indicator" aria-hidden="true" data-arrow>↗</span></a></h3></div>
             <p data-type>A Fórmula A Rodas precisa acompanhar o serviço da oficina até a cobrança. O Rodex reúne ordens de serviço, orçamentos, caixa e emissão de NFS-e.</p>
             <p class="stack" data-box>TypeScript · Express · Prisma · Vite</p>
           </div>
@@ -71,7 +97,7 @@
             <figcaption>Mockup</figcaption>
           </figure>
           <div class="project-copy">
-            <h3 data-type>Único SYS</h3>
+            <div class="project-name"><h3><a data-page-transition href="unico.html"><span data-type>Único SYS</span><span class="visit-indicator" aria-hidden="true" data-arrow>↗</span></a></h3></div>
             <p data-type>Oficinas, lojas e barbearias têm rotinas diferentes. O Único SYS é um SaaS de gestão com interfaces por segmento. A skin Barbearia foi prototipada com agenda e comanda.</p>
             <p class="stack" data-box>TypeScript · React · Vite · Prisma</p>
           </div>
@@ -84,7 +110,7 @@
             <figcaption>Mockup</figcaption>
           </figure>
           <div class="project-copy">
-            <h3 data-type>Moldo</h3>
+            <div class="project-name"><h3><a data-page-transition href="moldo.html"><span data-type>Moldo</span><span class="visit-indicator" aria-hidden="true" data-arrow>↗</span></a></h3></div>
             <p data-type>Empresas precisam reunir cadastros e rotinas fiscais. Sucessor do HUB Único, o Moldo organiza clientes, catálogo e notas fiscais em módulos.</p>
             <p class="stack" data-box>React · Vite · Prisma · PostgreSQL</p>
           </div>
@@ -116,7 +142,7 @@
       </div>
     </section>
   </main>
-  <footer class="wrap footer"><span>Maicon · Portfólio</span><a href="#inicio">Voltar ao topo ↑</a></footer>
+  <footer class="wrap footer"><span>Maicon · Portfólio</span><div class="footer-links"><a href="#inicio">Voltar ao topo ↑</a></div></footer>
   <canvas id="swarm" aria-hidden="true" hidden></canvas>
   <aside id="build-panel" class="build-panel" aria-label="Reconstrução da página" hidden>
     <span class="build-count" id="build-count"></span>

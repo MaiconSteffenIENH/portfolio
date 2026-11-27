@@ -1,0 +1,98 @@
+﻿<!doctype html>
+<html lang="pt-BR" data-model="a" data-product>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05161a">
+  <meta name="description" content="Sucessor modular do Único, para equipes que precisam combinar cadastros, catálogo e emissão de notas.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="comum/base.css">
+  <link rel="stylesheet" href="comum/modelos.css">
+  <link rel="stylesheet" href="comum/paletas.css">
+  <script src="comum/swarm.js" defer></script>
+  <link rel="stylesheet" href="comum/produtos.css">
+  <script src="comum/navegacao.js" defer></script>
+  <title>Moldo · Portfólio do Maicon</title>
+</head>
+<body>
+<svg class="svg-effects" width="0" height="0" aria-hidden="true">
+    <filter id="traco-planta" x="-5%" y="-20%" width="110%" height="145%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="erode" radius="0.85" result="inside"/>
+      <feComposite in="SourceAlpha" in2="inside" operator="out" result="outline"/>
+      <feFlood flood-color="#a7c9d9" result="ink"/>
+      <feComposite in="ink" in2="outline" operator="in"/>
+    </filter>
+  </svg>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="signature" data-page-transition href="index.html#projetos"><span class="monogram" aria-hidden="true">←</span> Portfólio</a>
+      <nav aria-label="Produto"><a href="#recursos">Recursos</a><a href="#telas">Telas</a><a href="#contato">Contato</a></nav>
+      <button id="motion-switch" type="button" hidden><span aria-hidden="true">↷</span> <span id="motion-label">Pular animação</span></button>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="hero wrap product-hero" id="inicio" data-scene="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow" data-type>Portfólio de Maicon Steffen</div>
+        <h1 id="hero-title"><span data-type>Moldo</span></h1>
+        <p class="product-value" data-type>Gestão modular para reunir operação e fiscal.</p>
+        <p data-type>Sucessor modular do Único, para equipes que precisam combinar cadastros, catálogo e emissão de notas.</p>
+        <div class="hero-actions" data-box>
+          <a class="primary" href="#telas">Ver telas <span aria-hidden="true">↘</span></a>
+          <a class="secondary" href="#contato">Contato</a>
+        </div>
+      </div>
+      <div class="product-hero-art hero-diagram" data-box>
+        <span class="product-art-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M5 5h14v14H5zM5 11h14m-9-6v14"/></svg></span>
+        <div class="product-art-copy"><small>Telas do produto</small><strong>Módulos e fiscal</strong><ul><li>Módulos</li><li>Notas fiscais</li><li>Ferramentas do assistente</li></ul></div>
+      </div>
+    </section>
+    <section class="wrap product-section product-problem" aria-labelledby="problema">
+      <h2 id="problema">O problema</h2><p>Equipes precisam organizar clientes, itens e notas fiscais em um mesmo fluxo. O Moldo separa a gestão em módulos e oferece um servidor MCP para conectar ferramentas do sistema a assistentes de IA.</p>
+    </section>
+    <section class="wrap product-section" id="recursos" aria-labelledby="features-title">
+      <h2 id="features-title">Recursos principais</h2><ul class="feature-grid"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5h14v14H5zM5 11h14m-9-6v14"/></svg><h3>Catálogo de módulos</h3><p>Organize a operação por áreas, com módulos de gestão.</p></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 3h7l4 4v14H6V3h1Zm7 0v5h4M9 12h6m-6 4h6"/></svg><h3>Cadastro de clientes</h3><p>Reúna os cadastros usados nas rotinas comerciais e fiscais.</p></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16v14H4zM8 3v6m8-6v6M4 11h16m-12 4h2m4 0h2"/></svg><h3>Catálogo de itens</h3><p>Gerencie itens e serviços da operação.</p></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6"/></svg><h3>NFS-e</h3><p>Consulte e emita notas fiscais de serviço.</p></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M7 7h10v10H7zM10 10h4v4h-4z"/></svg><h3>Servidor MCP para IA</h3><p>Dê aos assistentes acesso a ferramentas de acordo com as permissões.</p></li></ul>
+    </section>
+    <section class="wrap product-section" id="telas" aria-labelledby="screens-title">
+      <h2 id="screens-title">Telas do produto</h2><p>Ilustrações em HTML e CSS, com dados de exemplo.</p><div class="device-grid"><figure class="device device-desktop">
+        <div class="device-frame">
+          <div class="device-bar"><i></i><i></i><i></i><b>Exemplo</b></div>
+          <div class="device-content"><span>Organização ilustrativa</span><h3>Módulos</h3><ul><li><small>Clientes</small><strong>Cadastros</strong><span>Módulo</span></li><li><small>Catálogo</small><strong>Itens e serviços</strong><span>Módulo</span></li><li><small>Fiscal</small><strong>Notas de serviço</strong><span>Módulo</span></li></ul></div>
+        </div>
+        <figcaption>Módulos</figcaption>
+      </figure><figure class="device device-mobile">
+        <div class="device-frame">
+          <div class="device-bar"><i></i><i></i><i></i><b>Exemplo</b></div>
+          <div class="device-content"><span>Notas ilustrativas</span><h3>Notas fiscais</h3><ul><li><small>Nota A</small><strong>Serviço avulso</strong><span>Rascunho</span></li><li><small>Nota B</small><strong>Manutenção</strong><span>Em revisão</span></li><li><small>Nota C</small><strong>Consultoria</strong><span>Emitida</span></li></ul></div>
+        </div>
+        <figcaption>Notas fiscais</figcaption>
+      </figure><figure class="device device-desktop">
+        <div class="device-frame">
+          <div class="device-bar"><i></i><i></i><i></i><b>Exemplo</b></div>
+          <div class="device-content"><span>Escopos ilustrativos</span><h3>Ferramentas do assistente</h3><ul><li><small>Clientes</small><strong>Consultar cadastros</strong><span>Leitura</span></li><li><small>Catálogo</small><strong>Consultar itens</strong><span>Leitura</span></li><li><small>Fiscal</small><strong>Consultar notas</strong><span>Leitura</span></li></ul></div>
+        </div>
+        <figcaption>Ferramentas do assistente</figcaption>
+      </figure></div>
+    </section>
+    <section class="wrap product-section" aria-labelledby="metrics-title">
+      <h2 id="metrics-title">Desempenho e qualidade</h2><p>Resultados das auditorias e dos testes do projeto em ambiente controlado.</p><dl class="metric-grid"><div><dt>JavaScript inicial</dt><dd><strong>426,1 → 332,4 kB</strong><span>Tamanho bruto do pacote web após ajuste de dependências.</span></dd></div><div><dt>Lista de ferramentas MCP</dt><dd><strong>3.059 → 499 ms</strong><span>Medição local da API com latência simulada de 31 ms até o banco.</span></dd></div><div><dt>Suíte de testes da API</dt><dd><strong>57 arquivos</strong><span>Suíte completa aprovada nas mudanças auditadas.</span></dd></div></dl>
+    </section>
+    <section class="wrap product-section product-tech" aria-labelledby="tech-title">
+      <h2 id="tech-title">Tecnologia</h2><p>React · Vite · Prisma · PostgreSQL</p>
+    </section>
+    <section class="contact wrap" id="contato" aria-labelledby="contact-title">
+      <p class="eyebrow">Contato</p><h2 id="contact-title">Vamos conversar?</h2><p class="contact-name">Maicon Steffen</p>
+      <div class="contact-actions"><a class="primary" href="https://wa.me/5551999220752">WhatsApp</a><a class="contact-link" href="tel:+5551999220752" aria-label="Ligar para +55 51 99922-0752">+55 51 99922-0752</a><a class="contact-link" href="mailto:maiconsteffen28@gmail.com">maiconsteffen28@gmail.com</a></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Maicon · Portfólio</span><a data-page-transition href="index.html#projetos">← Voltar aos projetos</a></footer>
+  <canvas id="swarm" aria-hidden="true" hidden></canvas>
+  <aside id="build-panel" class="build-panel" aria-label="Reconstrução da página" hidden>
+    <span class="build-count" id="build-count"></span>
+    <span id="build-hint"></span>
+    <button type="button" id="build-tour" aria-pressed="false">Tour</button>
+    <select id="build-rate" aria-label="Velocidade da animação"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select>
+    <button type="button" id="build-skip" aria-label="Pular animação" title="Pular animação">×</button>
+  </aside>
+</body></html>

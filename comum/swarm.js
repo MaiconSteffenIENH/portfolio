@@ -16,7 +16,32 @@
   const rate = document.querySelector("#build-rate");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const compact = matchMedia("(max-width: 720px)");
-  const colors = ["#ff687f","#ff9860","#ffd36e","#6df4af","#57dff0","#789dff","#b48bff","#ed87d9"];
+  const model = root.dataset.model;
+  const themes = {
+    a: { bg: "#05161a", panel: "#072e33", ink: "#a7c9d9", accent: "#6da5c0", guide: "#6da5c0", dark: "#05161a",
+      colors: ["#a7c9d9", "#6da5c0", "#0f969c", "#99c0d3"] },
+    b: { bg: "#051f20", panel: "#0b2b26", ink: "#daf1de", accent: "#8eb69b", guide: "#8eb69b", dark: "#051f20",
+      colors: ["#8eb69b", "#daf1de", "#8eb69b", "#daf1de"] },
+    c: { bg: "#f1f7f7", panel: "#d5e5e5", ink: "#4a5656", accent: "#826b6a", guide: "#5d6b6b", dark: "#4a5656",
+      colors: ["#4a5656", "#826b6a", "#5d6b6b", "#4f5b5b"] }
+  };
+  const theme = themes[model];
+  const colors = theme.colors;
+  const room = model === "b" ? [...document.querySelectorAll(".room-status, .case-state")].map(badge => ({
+    badge,
+    group: badge.dataset.watch ? document.getElementById(badge.dataset.watch) : badge.closest(".project")
+  })) : [];
+
+  function updateRoom(active, work) {
+    const labels = { idle: "Parado", draw: "Pensando", type: "Falando", done: "Concluído" };
+    for (const { badge, group } of room) {
+      const sections = group.matches("[data-scene]") ? [group] : [...group.querySelectorAll("[data-scene]")];
+      const state = active && group.contains(active.el) ? work : sections.every(el => el.hasAttribute("data-built")) ? "done" : "idle";
+      if (badge.dataset.state === state) continue;
+      badge.dataset.state = state;
+      badge.textContent = labels[state];
+    }
+  }
   const scenes = [...document.querySelectorAll("[data-scene]")].map(el => {
     const jobs = [...el.querySelectorAll("[data-box],[data-type]")].map((node, index) => {
       const type = node.hasAttribute("data-type") ? "text" : "box";
@@ -25,6 +50,9 @@
     return { el, jobs: [{ node: el, type: "shell", index: -1 }, ...jobs], time: 0 };
   });
   const heroScene = scenes[0];
+  const shortHero = root.hasAttribute("data-product");
+  const openingLength = shortHero ? 780 : 1370;
+  const finishLength = shortHero ? 850 : 1750;
   const total = scenes.reduce((sum, scene) => sum + scene.jobs.length, 0);
   const pointer = { x: -1000, y: -1000 };
   let agents = [], raf, width, height, scale, built, age, previous, speed, lastScroll, velocity;
@@ -33,7 +61,7 @@
   let rebuildSeconds = null;
   let phase = "open", phaseAt = 0, visitScene = null, polishKind = "fold";
   let polishPlan = [];
-  const POLISH_MS = 1750;
+  const POLISH_MS = finishLength;
   const SECTION_POLISH_MS = 1400;
   const CONVERGE_MS = 640;
   const EXIT_MS = 1200;
@@ -58,6 +86,7 @@
     job.shown = -1;
     delete job.localStart;
     job.node.removeAttribute("data-ready");
+    job.node.classList.remove("drawing-title");
     if (job.typed) {
       job.node.textContent = job.text.join("");
       job.node.removeAttribute("aria-label");
@@ -85,6 +114,7 @@
       scene.el.dataset.built = "";
       scene.jobs.forEach(resetJob);
     }
+    updateRoom();
   }
 
   function start() {
@@ -92,7 +122,7 @@
     if (reduced.matches) return;
     agents = [];
     built = age = velocity = 0;
-    maxAgentsTracked = compact.matches ? 6 : 18;
+    maxAgentsTracked = shortHero ? 5 : compact.matches ? 6 : 18;
     rebuildSeconds = null;
     speed = Number(rate.value);
     previous = null;
@@ -109,6 +139,7 @@
       delete scene.el.dataset.built;
     }
     playing = true;
+    updateRoom();
     root.classList.add("building");
     switchLabel.textContent = "Pular animação";
     readout.textContent = maxAgentsTracked + " agents · 0 / " + total + " layers";
@@ -137,7 +168,7 @@
 
     if (job.type === "shell") return [0, compact.matches ? 350 : 500];
 
-    if (scene.el.dataset.scene === "hero") {
+    if (scene.el.dataset.scene === "hero" && !shortHero) {
       const textLen = (index, lead) => {
         const item = scene.jobs.find(entry => entry.index === index);
         return lead + (item?.keys?.at(-1) || 0);
@@ -183,7 +214,7 @@
       job.caretScroll = scrollY;
     }
     if (!job.caret) return [target.left + 4, target.top + 9];
-    return [job.caret[0], job.caret[1] + (job.caretScroll || scrollY) - scrollY];
+    return [job.caret[0], job.caret[1] + (job.caretScroll ?? scrollY) - scrollY];
   }
 
   function typeJob(job, elapsed, target) {
@@ -197,11 +228,12 @@
       job.node.dataset.ready = "";
       job.typed = { prefix, remaining };
       if (job.node.matches("h1 > span, h2")) {
+        if (model === "a") job.node.classList.add("drawing-title");
         const fontSize = parseFloat(getComputedStyle(job.node).fontSize);
         const startScale = 18 / fontSize;
         job.reveal = job.node.animate([
-          { scale: startScale }, { scale: Math.max(.58, startScale), offset: .35 },
-          { scale: .87, offset: .65 }, { scale: 1 }
+          { transform: "scale(" + startScale + ")", opacity: .3 },
+          { transform: "scale(1)", opacity: 1 }
         ], { duration: compact.matches ? 430 : 740, easing: "ease-out" });
       }
     }
@@ -211,10 +243,11 @@
   }
 
   function finishJob(job) {
+    job.node.classList.remove("drawing-title");
     if (job.type === "box") {
       job.reveal = job.node.animate([
-        { opacity: .4, clipPath: "inset(0 0 82% 0)" },
-        { opacity: 1, clipPath: "inset(0 0 0 0)" }
+        { opacity: .2, transform: "translateY(9px)" },
+        { opacity: 1, transform: "translateY(0)" }
       ], { duration: compact.matches ? 170 : 330, easing: "ease-out" });
     }
     job.node.dataset.ready = "";
@@ -248,13 +281,13 @@
     const catchingUp = !isHero && furthestScroll > 0 && following
       && following.el.getBoundingClientRect().top + scrollY <= furthestScroll + height;
     // Seções já percorridas continuam na fila, com ritmo maior fora da tela.
-    scene.time += dt * (aboveView ? 3 : catchingUp ? 2 : 1);
+    scene.time += dt * (shortHero ? 2 : aboveView ? 3 : catchingUp ? 2 : 1);
     for (const job of scene.jobs) {
       if (job.done) continue;
-      if (!isHero && job.index > 0 && !scene.jobs[job.index].done) continue;
+      if ((!isHero || shortHero) && job.index > 0 && !scene.jobs[job.index].done) continue;
       const [startAt, duration] = timeline(scene, job);
       if (scene.time < startAt) continue;
-      const elapsed = isHero ? scene.time - startAt : scene.time - (job.localStart ??= scene.time);
+      const elapsed = isHero && !shortHero ? scene.time - startAt : scene.time - (job.localStart ??= scene.time);
       if (elapsed >= duration) {
         finishJob(job);
         continue;
@@ -276,10 +309,10 @@
 
   function ruler() {
     const y = scrollY;
-    ctx.fillStyle = "#20202a";
+    ctx.fillStyle = theme.panel;
     ctx.fillRect(0, 0, width, 19);
     ctx.fillRect(0, 0, 22, height);
-    ctx.fillStyle = "#a7a4b4";
+    ctx.fillStyle = theme.ink;
     ctx.font = "9px ui-monospace, monospace";
     const step = compact.matches ? 20 : 16;
     for (let x = step * 2; x < width; x += step) {
@@ -300,15 +333,15 @@
     if (tool === "arrow") return;
     const x = rect.left, y = rect.top;
     const w = Math.max(1, rect.width * progress), h = Math.max(1, rect.height * progress);
-    ctx.strokeStyle = "#55aaff";
+    ctx.strokeStyle = theme.accent;
     ctx.lineWidth = 1;
     if (tool === "cross") {
-      ctx.fillStyle = "#6896c21c";
+      ctx.fillStyle = theme.accent + "1c";
       ctx.fillRect(x, y, w, h);
     }
     ctx.strokeRect(x, y, w, h);
     if (detailed) {
-      ctx.fillStyle = "#e1f1ff";
+      ctx.fillStyle = theme.ink;
       for (const corner of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]]) ctx.fillRect(corner[0]-2,corner[1]-2,4,4);
     }
     if (tool === "cross" && detailed) {
@@ -317,9 +350,9 @@
       const badge = ctx.measureText(label).width + 10;
       const left = clamp(x + w / 2 - badge / 2, 24, width - badge - 8);
       const top = clamp(y + h + 6, 22, height - 23);
-      ctx.fillStyle = "#237bd1";
+      ctx.fillStyle = theme.panel;
       ctx.fillRect(left, top, badge, 16);
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = theme.ink;
       ctx.fillText(label, left + 5, top + 11);
     }
   }
@@ -331,14 +364,14 @@
     ctx.lineWidth = 1;
     if (!anchors.length) {
       const bottom = clamp((age - 1200) * 2, 19, height);
-      ctx.strokeStyle = "#fb736e88";
+      ctx.strokeStyle = theme.guide + "88";
       ctx.beginPath();
       ctx.moveTo(first, 19);
       ctx.lineTo(first, bottom);
       ctx.stroke();
     }
     anchors.forEach(({ rect, progress }, index) => {
-      ctx.strokeStyle = index % 2 ? "#49dceaa0" : "#fa746f9c";
+      ctx.strokeStyle = index % 2 ? theme.accent + "a0" : theme.guide + "9c";
       ctx.setLineDash(index % 2 ? [3, 5] : []);
       ctx.beginPath();
       ctx.moveTo(rect.left, 19);
@@ -360,15 +393,43 @@
 
   function drawCursor(agent, tool = "arrow", alpha = 1) {
     ctx.save();
+    const trail = agent.trail ??= [];
+    const last = trail.at(-1);
+    if (!last || Math.hypot(agent.x - last[0], agent.y - last[1]) > 7) {
+      trail.push([agent.x, agent.y]);
+      if (trail.length > (compact.matches ? 3 : 6)) trail.shift();
+    }
+    trail.forEach(([x, y], index) => {
+      ctx.globalAlpha = alpha * ((index + 1) / trail.length) * .27;
+      ctx.strokeStyle = agent.color;
+      ctx.fillStyle = agent.color;
+      ctx.lineWidth = 1.2;
+      if (model === "a") {
+        ctx.beginPath();
+        ctx.moveTo(x - 3, y + 3); ctx.lineTo(x + 3, y - 3); ctx.stroke();
+      } else if (model === "b") {
+        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      } else {
+        ctx.beginPath(); ctx.ellipse(x, y, 3, 1.5, -.4, 0, 2 * Math.PI); ctx.fill();
+      }
+    });
     ctx.translate(agent.x, agent.y);
     ctx.globalAlpha = alpha;
     ctx.lineWidth = 1.15;
     ctx.lineJoin = "round";
     ctx.fillStyle = agent.color;
-    ctx.strokeStyle = "#f8f1ff";
+    ctx.strokeStyle = theme.dark;
     ctx.beginPath();
     if (tool === "arrow") {
-      ctx.moveTo(0, 0); ctx.lineTo(5, 15); ctx.lineTo(8, 8); ctx.lineTo(15, 5); ctx.closePath();
+      ctx.moveTo(0, 0);
+      if (model === "a") {
+        ctx.lineTo(0, 17); ctx.lineTo(5, 12); ctx.lineTo(9, 17); ctx.lineTo(11, 15); ctx.lineTo(7, 10); ctx.lineTo(15, 9);
+      } else if (model === "b") {
+        ctx.lineTo(4, 15); ctx.lineTo(8, 10); ctx.lineTo(15, 10); ctx.lineTo(8, 3);
+      } else {
+        ctx.quadraticCurveTo(3, 16, 8, 15); ctx.quadraticCurveTo(8, 9, 15, 8); ctx.quadraticCurveTo(12, 3, 0, 0);
+      }
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
     } else {
@@ -381,7 +442,7 @@
         ctx.moveTo(0, -8); ctx.lineTo(0, 8);
       }
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "#100e18";
+      ctx.strokeStyle = theme.dark;
       ctx.stroke();
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = agent.color;
@@ -617,6 +678,7 @@
       tour.textContent = "Tour";
     }
     root.dataset.swarm = "rest";
+    root.dataset.swarmCount = "0";
   }
 
   function beginVisit(scene) {
@@ -723,8 +785,41 @@
     if (select && t > 0.2 && t < 0.8) {
       const rect = select.el.getBoundingClientRect();
       const grow = ease(clamp((t - 0.2) / 0.45));
-      ctx.fillStyle = "#6d8cff66";
+      ctx.fillStyle = theme.accent + "48";
       ctx.fillRect(rect.left, rect.top + 2, Math.max(10, rect.width * grow), Math.max(8, rect.height - 4));
+    }
+    const align = polishPlan.find(item => item.role === "align" && item.el);
+    if (align && t > .25 && t < .89) {
+      const rect = align.el.getBoundingClientRect();
+      const x = clamp(rect.left + 8, 26, width - 94);
+      const y = clamp(rect.top - 17, 27, height - 20);
+      const progress = ease(clamp((t - .25) / .33));
+      ctx.save();
+      ctx.globalAlpha = progress * (1 - ease(clamp((t - .72) / .17)));
+      ctx.strokeStyle = theme.accent;
+      ctx.fillStyle = theme.accent;
+      ctx.lineWidth = 1.5;
+      if (model === "a") {
+        ctx.beginPath();
+        ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5);
+        ctx.moveTo(x, y); ctx.lineTo(x + 55 * progress, y);
+        ctx.moveTo(x + 55 * progress, y - 5); ctx.lineTo(x + 55 * progress, y + 5);
+        ctx.stroke();
+        ctx.font = "10px monospace";
+        ctx.fillText(Math.round(rect.width) + " px", x + 62, y + 3);
+      } else if (model === "b") {
+        for (let index = 0; index < 6; index++) {
+          ctx.globalAlpha *= index < Math.ceil(progress * 6) ? 1 : .7;
+          ctx.fillRect(x + index * 7, y - 3, 4, 6);
+        }
+      } else {
+        ctx.translate(x + 14, y);
+        ctx.scale(.7 + progress * .3, .7 + progress * .3);
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, 2 * Math.PI); ctx.moveTo(-15, 0); ctx.lineTo(15, 0);
+        ctx.moveTo(0, -15); ctx.lineTo(0, 15); ctx.stroke();
+      }
+      ctx.restore();
     }
     const click = polishPlan.find(item => item.role === "click" && item.el);
     if (click && t > 0.42 && t < 0.95) {
@@ -732,7 +827,7 @@
       const p = clamp((t - 0.42) / 0.45);
       ctx.beginPath();
       ctx.arc(rect.left + rect.width / 2, rect.top + rect.height / 2, 6 + p * 64, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(245,243,250," + (1 - p).toFixed(3) + ")";
+      ctx.strokeStyle = theme.ink + Math.round((1 - p) * 255).toString(16).padStart(2, "0");
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -746,7 +841,7 @@
       const blink = 0.35 + Math.abs(Math.sin(age / 90)) * 0.65;
       ctx.save();
       ctx.globalAlpha = blink * (1 - stow);
-      ctx.strokeStyle = "#49dceacc";
+      ctx.strokeStyle = theme.guide + "cc";
       ctx.setLineDash([4, 5]);
       ctx.beginPath();
       ctx.moveTo(rect.left, 19);
@@ -762,10 +857,10 @@
     ctx.save();
     ctx.translate(0, -28 * ease(stow));
     ctx.globalAlpha = 1 - stow;
-    ctx.fillStyle = "#20202a";
+    ctx.fillStyle = theme.panel;
     ctx.fillRect(0, 0, reach, 19);
     ctx.fillRect(0, 0, 22, 19 + (1 - stow) * 70);
-    ctx.fillStyle = "#a7a4b4";
+    ctx.fillStyle = theme.ink;
     ctx.font = "9px ui-monospace, monospace";
     for (let x = 32; x < reach; x += 16) {
       const major = x % 80 === 0;
@@ -787,17 +882,17 @@
   }
 
   function drawOpening(count) {
-    const fade = Math.min(1, age / 220, (1370 - age) / 230);
-    ctx.fillStyle = "#101015";
+    const fade = Math.min(1, age / 220, (openingLength - age) / 230);
+    ctx.fillStyle = theme.bg;
     ctx.fillRect(0, 0, width, height);
     ctx.globalAlpha = fade;
-    ctx.fillStyle = "#211b30";
-    ctx.strokeStyle = "#8d74bc";
+    ctx.fillStyle = theme.panel;
+    ctx.strokeStyle = theme.guide;
     ctx.beginPath();
-    ctx.roundRect(width / 2 - 25, height / 2 - 25, 50, 50, 12);
+    ctx.roundRect(width / 2 - 25, height / 2 - 25, 50, 50, model === "c" ? 25 : 0);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#e2d3ff";
+    ctx.fillStyle = theme.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "700 21px ui-monospace, monospace";
@@ -830,10 +925,10 @@
     root.dataset.swarmCount = String(phase === "visit" ? agents.length : (polishPlan.length || agents.length));
 
     if (phase === "open") {
-      const count = compact.matches ? 6 : 18;
+      const count = shortHero ? 5 : compact.matches ? 6 : 18;
       maxAgentsTracked = Math.max(maxAgentsTracked, count);
       ensureAgents(count);
-      if (age < 1370) {
+      if (age < openingLength) {
         drawOpening(count);
         raf = requestAnimationFrame(frame);
         return;
@@ -853,12 +948,14 @@
       const scene = phase === "build" ? heroScene : visitScene;
       const tasks = gather(scene, step);
       if (scene.el.hasAttribute("data-built")) {
+        updateRoom();
         const fold = phase === "build";
         const next = queuedScene();
         if (next && (!fold || !seen(heroScene))) beginVisit(next);
         else beginPolish(fold ? "fold" : "section");
       } else {
-        const count = phase === "visit"
+        updateRoom(scene, tasks.some(task => task.tool === "type") ? "type" : "draw");
+        const count = shortHero ? 5 : phase === "visit"
           ? agents.length
           : compact.matches
             ? clamp(6 + Math.round(velocity * 1.5), 6, 9)
@@ -870,6 +967,27 @@
         ruler();
         guides(tasks);
         tasks.forEach((task, index) => outline(task, index < (compact.matches ? 3 : 10)));
+        if (model === "a") for (const task of tasks) {
+          if (task.tool !== "cross") continue;
+          const { rect, progress } = task;
+          const left = rect.left;
+          const right = mix(rect.left, rect.right, progress);
+          const y = Math.max(29, rect.top - 8);
+          ctx.strokeStyle = theme.guide;
+          ctx.beginPath();
+          ctx.moveTo(left, y - 4); ctx.lineTo(left, y + 4);
+          ctx.moveTo(left, y); ctx.lineTo(right, y);
+          ctx.moveTo(right, y - 4); ctx.lineTo(right, y + 4);
+          ctx.stroke();
+        }
+        if (model === "b") for (const task of tasks) {
+          if (task.tool !== "type" || !task.job.node.matches("h1 > span")) continue;
+          const glyphs = "A8F#E02?/";
+          const offset = Math.floor(age / 46) % glyphs.length;
+          ctx.font = "500 13px monospace";
+          ctx.fillStyle = theme.accent;
+          ctx.fillText(glyphs.slice(offset, offset + 2), Math.min(task.cursor[0] + 9, width - 26), task.cursor[1] - 7);
+        }
         moveAgents(tasks, count, step);
         const label = count + " agents · " + built + " / " + total + " layers";
         if (readout.textContent !== label) readout.textContent = label;
@@ -880,6 +998,7 @@
     }
 
     if (phase === "polish") {
+      updateRoom(polishKind === "fold" ? heroScene : visitScene, "draw");
       const limit = polishKind === "section" ? SECTION_POLISH_MS : POLISH_MS;
       const t = clamp((age - phaseAt) / limit);
       trackPolish(t);
@@ -891,7 +1010,10 @@
         if (item.role === "align") return "cross";
         return "arrow";
       });
-      if (age - phaseAt >= limit) beginConverge();
+      if (age - phaseAt >= limit) {
+        beginConverge();
+        updateRoom();
+      }
     } else if (phase === "converge") {
       drawCrew(step, () => "arrow");
       if (age - phaseAt >= CONVERGE_MS) beginExit();
@@ -899,6 +1021,7 @@
       drawExit();
       if (age - phaseAt >= EXIT_MS) {
         enterRest();
+        updateRoom();
         if (playing && (touring || queuedScene())) raf = requestAnimationFrame(frame);
         return;
       }
@@ -955,6 +1078,6 @@
   });
   reduced.addEventListener("change", () => { stop(); });
 
-  if (location.hash || reduced.matches) stop();
+  if ((location.hash && !shortHero) || reduced.matches) stop();
   else start();
 })();
