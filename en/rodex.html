@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-model="a" data-product>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05161a">
+  <meta name="description" content="Management for the Fórmula A Rodas workshop, for teams that need to follow the job from quote to delivery.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../comum/base.css">
+  <link rel="stylesheet" href="../comum/modelos.css">
+  <link rel="stylesheet" href="../comum/paletas.css">
+  <script src="../comum/swarm.js" defer></script>
+  <link rel="stylesheet" href="../comum/produtos.css">
+  <script src="../comum/navegacao.js" defer></script>
+  <title>Rodex · Maicon's portfolio</title>
+</head>
+<body>
+<svg class="svg-effects" width="0" height="0" aria-hidden="true">
+    <filter id="traco-planta" x="-5%" y="-20%" width="110%" height="145%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="erode" radius="0.85" result="inside"/>
+      <feComposite in="SourceAlpha" in2="inside" operator="out" result="outline"/>
+      <feFlood flood-color="#a7c9d9" result="ink"/>
+      <feComposite in="ink" in2="outline" operator="in"/>
+    </filter>
+  </svg>
+  <a class="skip-link" href="#conteudo">Skip to content</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="signature" data-page-transition href="index.html#projetos"><span class="monogram" aria-hidden="true">←</span> Portfolio</a>
+      <nav aria-label="Product"><a href="#recursos">Features</a><a href="#telas">Screens</a><a href="#contato">Contact</a><a href="../rodex.html" lang="pt-BR" hreflang="pt-BR">PT</a></nav>
+      <button id="motion-switch" type="button" hidden><span aria-hidden="true">↷</span> <span id="motion-label">Skip animation</span></button>
+    </div>
+  </header>
+  <main id="conteudo">
+    <section class="hero wrap product-hero" id="inicio" data-scene="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow" data-type>Portfolio of Maicon Steffen</div>
+        <h1 id="hero-title"><span data-type>Rodex</span></h1>
+        <p class="product-value" data-type>From service order to billing.</p>
+        <p data-type>Management for the Fórmula A Rodas workshop, for teams that need to follow the job from quote to delivery.</p>
+        <div class="hero-actions" data-box>
+          <a class="primary" href="#telas">View screens <span aria-hidden="true">↘</span></a>
+          <a class="secondary" href="#contato">Contact</a>
+        </div>
+      </div>
+      <div class="product-hero-art hero-diagram" data-box>
+        <span class="product-art-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path d="M7 3h7l4 4v14H6V3h1Zm7 0v5h4M9 12h6m-6 4h6"/></svg></span>
+        <div class="product-art-copy"><small>Product screens</small><strong>Service orders</strong><ul><li>Service orders</li><li>Review NFS-e</li><li>Price table</li></ul></div>
+      </div>
+    </section>
+    <section class="wrap product-section product-problem" aria-labelledby="problema">
+      <h2 id="problema">The problem</h2><p>The workshop needs to track services, prices, charges and invoices without losing the link to the original order. When the payer is different from the person who opened the order, the customer review lets you check who receives the invoice before it is issued.</p>
+    </section>
+    <section class="wrap product-section" id="recursos" aria-labelledby="features-title">
+      <h2 id="features-title">Main features</h2><ul class="feature-grid"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 3h7l4 4v14H6V3h1Zm7 0v5h4M9 12h6m-6 4h6"/></svg><h3>Service orders</h3><p>Follow items, service steps and delivery.</p></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5h14v14H5zM5 11h14m-9-6v14"/></svg><h3>Price table</h3><p>Organize prices by service to build quotes.</p></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16v12H4zM4 10h16m-5 5h2"/></svg><h3>Cash and charges</h3><p>Track open accounts and charges.</p></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6"/></svg><h3>NFS-e with customer review</h3><p>Check the recipient and the service details before issuing.</p></li></ul>
+    </section>
+    <section class="wrap product-section" id="telas" aria-labelledby="screens-title">
+      <h2 id="screens-title">Product screens</h2><p>Illustrations in HTML and CSS, with sample data.</p><div class="device-grid"><figure class="device device-desktop">
+        <div class="device-frame">
+          <div class="device-bar"><i></i><i></i><i></i><b>Example</b></div>
+          <div class="device-content"><span>Workshop stages</span><h3>Service orders</h3><ul><li><small>To do</small><strong>Wheel painting</strong><span>Waiting for assessment</span></li><li><small>In service</small><strong>Wheel repair</strong><span>In progress</span></li><li><small>Delivered</small><strong>Balancing</strong><span>Finished</span></li></ul></div>
+        </div>
+        <figcaption>Service orders</figcaption>
+      </figure><figure class="device device-mobile">
+        <div class="device-frame">
+          <div class="device-bar"><i></i><i></i><i></i><b>Example</b></div>
+          <div class="device-content"><span>Check before issuing</span><h3>Review NFS-e</h3><ul><li><small>Customer</small><strong>Another company</strong><span>Data omitted in the example</span></li><li><small>Service</small><strong>Wheel painting</strong><span>Illustrative value</span></li><li><small>Preview</small><strong>Review pending</strong><span>Issuing disabled in the example</span></li></ul></div>
+        </div>
+        <figcaption>Review NFS-e</figcaption>
+      </figure><figure class="device device-desktop">
+        <div class="device-frame">
+          <div class="device-bar"><i></i><i></i><i></i><b>Example</b></div>
+          <div class="device-content"><span>Illustrative services and values</span><h3>Price table</h3><ul><li><small>Painting</small><strong>R$ 120.00</strong><span>Per wheel</span></li><li><small>Balancing</small><strong>R$ 40.00</strong><span>Per wheel</span></li><li><small>Assessment</small><strong>R$ 25.00</strong><span>Per service</span></li></ul></div>
+        </div>
+        <figcaption>Price table</figcaption>
+      </figure></div>
+    </section>
+    <section class="wrap product-section" aria-labelledby="metrics-title">
+      <h2 id="metrics-title">Performance and quality</h2><p>Results from audits and project tests in a controlled environment.</p><dl class="metric-grid"><div><dt>Cash flow</dt><dd><strong>≈ 300 → 22 ms</strong><span>Median of calls in a local environment.</span></dd></div><div><dt>Tax state of charges</dt><dd><strong>80 → 0.7 ms</strong><span>CPU time of the calculation in a test.</span></dd></div><div><dt>Synthetic charges</dt><dd><strong>9,098</strong><span>Compared in the quality review. The tax map came out identical.</span></dd></div></dl>
+    </section>
+    <section class="wrap product-section product-tech" aria-labelledby="tech-title">
+      <h2 id="tech-title">Technology</h2><p>TypeScript · Express · Prisma · Vite</p>
+    </section>
+    <section class="contact wrap" id="contato" aria-labelledby="contact-title">
+      <p class="eyebrow">Contact</p><h2 id="contact-title">Let's talk?</h2><p class="contact-name">Maicon Steffen</p>
+      <div class="contact-actions"><a class="primary" href="https://wa.me/5551999220752">WhatsApp</a><a class="contact-link" href="tel:+5551999220752" aria-label="Call +55 51 99922-0752">+55 51 99922-0752</a><a class="contact-link" href="mailto:maiconsteffen28@gmail.com">maiconsteffen28@gmail.com</a></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>Maicon · Portfolio</span><a data-page-transition href="index.html#projetos">← Back to projects</a></footer>
+  <canvas id="swarm" aria-hidden="true" hidden></canvas>
+  <aside id="build-panel" class="build-panel" aria-label="Page rebuild" hidden>
+    <span class="build-count" id="build-count"></span>
+    <span id="build-hint"></span>
+    <button type="button" id="build-tour" aria-pressed="false">Tour</button>
+    <select id="build-rate" aria-label="Animation speed"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select>
+    <button type="button" id="build-skip" aria-label="Skip animation" title="Skip animation">×</button>
+  </aside>
+</body></html>

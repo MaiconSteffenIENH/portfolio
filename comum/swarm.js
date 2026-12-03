@@ -15,6 +15,10 @@
   const tour = document.querySelector("#build-tour");
   const rate = document.querySelector("#build-rate");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const en = root.lang === "en";
+  const T = en
+    ? { idle: "Idle", draw: "Thinking", type: "Speaking", done: "Done", replay: "Replay effect", skip: "Skip animation", pause: "Pause tour", tour: "Tour", next: "Scroll to continue" }
+    : { idle: "Parado", draw: "Pensando", type: "Falando", done: "Concluído", replay: "Reproduzir efeito", skip: "Pular animação", pause: "Pausar tour", tour: "Tour", next: "Role para continuar" };
   const compact = matchMedia("(max-width: 720px)");
   const model = root.dataset.model;
   const themes = {
@@ -33,7 +37,7 @@
   })) : [];
 
   function updateRoom(active, work) {
-    const labels = { idle: "Parado", draw: "Pensando", type: "Falando", done: "Concluído" };
+    const labels = { idle: T.idle, draw: T.draw, type: T.type, done: T.done };
     for (const { badge, group } of room) {
       const sections = group.matches("[data-scene]") ? [group] : [...group.querySelectorAll("[data-scene]")];
       const state = active && group.contains(active.el) ? work : sections.every(el => el.hasAttribute("data-built")) ? "done" : "idle";
@@ -109,7 +113,7 @@
     canvas.hidden = true;
     panel.hidden = true;
     switcher.hidden = reduced.matches;
-    switchLabel.textContent = "Reproduzir efeito";
+    switchLabel.textContent = T.replay;
     for (const scene of scenes) {
       scene.el.dataset.built = "";
       scene.jobs.forEach(resetJob);
@@ -141,7 +145,7 @@
     playing = true;
     updateRoom();
     root.classList.add("building");
-    switchLabel.textContent = "Pular animação";
+    switchLabel.textContent = T.skip;
     readout.textContent = maxAgentsTracked + " agents · 0 / " + total + " layers";
     hint.textContent = "";
     updateTour(false);
@@ -154,7 +158,7 @@
     touring = value;
     tourY = scrollY;
     tour.setAttribute("aria-pressed", String(touring));
-    tour.textContent = touring ? "Pausar tour" : "Tour";
+    tour.textContent = touring ? T.pause : T.tour;
   }
 
   function timeline(scene, job) {
@@ -666,16 +670,16 @@
     agents = [];
     if (rebuildSeconds) readout.textContent = rebuiltLine();
     if (built < total) {
-      hint.textContent = "Role para continuar";
+      hint.textContent = T.next;
       previous = null;
     } else {
       hint.textContent = "";
       playing = false;
       touring = false;
       root.classList.remove("building");
-      switchLabel.textContent = "Reproduzir efeito";
+      switchLabel.textContent = T.replay;
       tour.setAttribute("aria-pressed", "false");
-      tour.textContent = "Tour";
+      tour.textContent = T.tour;
     }
     root.dataset.swarm = "rest";
     root.dataset.swarmCount = "0";
